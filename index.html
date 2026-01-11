@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Nexus Multi-Game Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;700&display=swap');
+        
+        body {
+            margin: 0;
+            background: #0f172a;
+            color: #f8fafc;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+        }
+
+        .glass-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(56, 189, 248, 0.5);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+        }
+
+        canvas {
+            display: block;
+            margin: 0 auto;
+            background: #000;
+            border-radius: 12px;
+            max-width: 100%;
+            touch-action: none;
+        }
+
+        .active-tab {
+            color: #38bdf8;
+            border-bottom: 2px solid #38bdf8;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-fade {
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        #ai-commentary-box {
+            transition: all 0.5s ease;
+        }
+
+        .typing::after {
+            content: "|";
+            animation: blink 0.7s infinite;
+        }
+
+        @keyframes blink { 50% { opacity: 0; } }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Navigation -->
+    <nav class="glass-card sticky top-0 z-50 px-6 py-4 flex justify-between items-center">
+        <div class="flex items-center gap-2 cursor-pointer" onclick="switchTab('home')">
+            <div class="w-8 h-8 bg-sky-500 rounded-lg flex items-center justify-center font-bold text-white">N</div>
+            <span class="text-xl font-bold tracking-tighter">NEXUS <span class="text-sky-400">GAMES</span></span>
+        </div>
+        <div class="hidden md:flex gap-8 text-sm font-medium uppercase tracking-wider text-slate-400">
+            <button onclick="switchTab('home')" id="tab-home" class="hover:text-white active-tab">Dashboard</button>
+            <button onclick="switchTab('archer')" id="tab-archer" class="hover:text-white">Stickman Archer</button>
+            <button onclick="switchTab('bridge')" id="tab-bridge" class="hover:text-white">Stickman Bridge</button>
+            <button onclick="switchTab('dash')" id="tab-dash" class="hover:text-white">Neon Dash</button>
+        </div>
+        <div class="text-sky-400 font-mono text-sm" id="global-score">XP: 0</div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow container mx-auto px-4 py-8">
+        
+        <!-- HOME DASHBOARD -->
+        <div id="view-home" class="animate-fade">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+                <div>
+                    <h2 class="text-3xl font-bold mb-1">Welcome back, Player</h2>
+                    <p class="text-slate-400">Choose a sector to begin your session.</p>
+                </div>
+                <button onclick="getAIScoutingReport()" class="glass-card px-6 py-3 rounded-xl border-sky-500/30 hover:border-sky-500 text-sky-400 font-bold flex items-center gap-2">
+                    <span>✨ AI Strategy Scout</span>
+                </button>
+            </div>
+
+            <!-- AI Scout Report Bubble -->
+            <div id="scout-report" class="hidden glass-card p-6 rounded-2xl mb-8 border-sky-500/50 bg-sky-900/10 animate-fade">
+                <div class="flex items-center gap-3 mb-2 text-sky-400">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 1 1-7.6-10.6 8.5 8.5 0 0 1 3.2 1.4"/><path d="M11 12V7l4 2-4 2Z"/></svg>
+                    <span class="font-bold text-xs uppercase tracking-widest">Nexus Intelligence Feed</span>
+                </div>
+                <p id="scout-text" class="text-sm leading-relaxed text-slate-200">Analyzing performance data...</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Game 1 -->
+                <div class="glass-card p-6 rounded-2xl cursor-pointer" onclick="switchTab('archer')">
+                    <div class="h-40 bg-gradient-to-br from-orange-500 to-red-600 rounded-xl mb-4 flex items-center justify-center overflow-hidden">
+                        <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                            <circle cx="12" cy="5" r="3"/>
+                            <path d="M12 8v8M9 21l3-5 3 5M6 10l6 2 6-2"/>
+                            <path d="M18 10l2 4M4 10l2 4" stroke-opacity="0.5"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold">Stickman Archer</h3>
+                    <p class="text-sm text-slate-400 mt-2">Precision based target practice. How many bullseyes can you hit?</p>
+                </div>
+
+                <!-- Game 2 -->
+                <div class="glass-card p-6 rounded-2xl cursor-pointer" onclick="switchTab('bridge')">
+                    <div class="h-40 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl mb-4 flex items-center justify-center">
+                        <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                            <rect x="2" y="16" width="4" height="6"/>
+                            <rect x="18" y="16" width="4" height="6"/>
+                            <path d="M6 18h12" stroke-dasharray="2 2"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold">Stickman Bridge</h3>
+                    <p class="text-sm text-slate-400 mt-2">The floor is lava. Build bridges of the perfect length to cross.</p>
+                </div>
+
+                <!-- Game 3 -->
+                <div class="glass-card p-6 rounded-2xl cursor-pointer" onclick="switchTab('dash')">
+                    <div class="h-40 bg-gradient-to-br from-sky-500 to-indigo-600 rounded-xl mb-4 flex items-center justify-center">
+                        <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold">Neon Dash</h3>
+                    <p class="text-sm text-slate-400 mt-2">Reflex test. Avoid falling data fragments in this neon corridor.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- GAME VIEW CONTAINER -->
+        <div id="view-game" class="hidden animate-fade">
+            <div class="flex flex-col lg:flex-row gap-6">
+                <!-- Main Game Column -->
+                <div class="flex-grow">
+                    <div class="flex justify-between items-center mb-4">
+                        <button onclick="switchTab('home')" class="text-slate-400 hover:text-white flex items-center gap-2">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                            Back to Dashboard
+                        </button>
+                        <div id="game-title" class="text-xl font-bold text-sky-400 uppercase tracking-widest">GAME NAME</div>
+                        <div class="text-xl font-bold" id="current-score">Score: 0</div>
+                    </div>
+
+                    <div class="relative bg-black rounded-2xl overflow-hidden shadow-2xl border border-white/5">
+                        <canvas id="gameCanvas"></canvas>
+                        
+                        <!-- Overlay for Game States -->
+                        <div id="game-overlay" class="absolute inset-0 bg-black/80 flex items-center justify-center hidden z-10">
+                            <div class="text-center p-8 glass-card rounded-3xl max-w-sm w-full">
+                                <h2 id="overlay-title" class="text-3xl font-bold mb-2">GAME OVER</h2>
+                                <p id="overlay-score" class="text-xl text-sky-400 mb-2 font-mono">Score: 0</p>
+                                <div id="ai-post-analysis" class="text-xs text-slate-400 italic mb-6 px-4">Analyzing failure vectors...</div>
+                                <button id="btn-restart" class="w-full py-4 bg-sky-500 hover:bg-sky-400 text-white rounded-xl font-bold transition-colors">RETRY MISSION</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Commentary Sidebar -->
+                <div class="w-full lg:w-72 flex flex-col gap-4">
+                    <div class="glass-card p-6 rounded-2xl h-full flex flex-col">
+                        <div class="flex items-center gap-2 mb-4 text-sky-400">
+                            <span class="relative flex h-3 w-3">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-3 w-3 bg-sky-500"></span>
+                            </span>
+                            <h4 class="font-bold text-xs uppercase tracking-widest">Nexus AI Live</h4>
+                        </div>
+                        <div id="ai-commentary-box" class="text-sm text-slate-300 leading-relaxed italic flex-grow">
+                            "Awaiting gameplay initiation. I am monitoring your neural sync, Pilot."
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="p-8 text-center text-slate-500 text-xs border-t border-white/5">
+        &copy; 2026 NEXUS ENTERTAINMENT HUB • POWERED BY GEMINI ✨
+    </footer>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const views = { home: document.getElementById('view-home'), game: document.getElementById('view-game') };
+        const overlay = document.getElementById('game-overlay');
+        const scoreDisplay = document.getElementById('current-score');
+        const globalScoreEl = document.getElementById('global-score');
+        const aiCommentaryBox = document.getElementById('ai-commentary-box');
+        const aiPostAnalysis = document.getElementById('ai-post-analysis');
+        const scoutReport = document.getElementById('scout-report');
+        const scoutText = document.getElementById('scout-text');
+        
+        let currentGame = null;
+        let currentGameType = '';
+        let gameLoopId = null;
+        let totalXp = 0;
+        let score = 0;
+        let lastCommentScore = 0;
+
+        // --- GEMINI API INTEGRATION ---
+
+        async function callGemini(prompt, systemInstruction = "") {
+            const apiKey = ""; // Provided by environment
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                systemInstruction: { parts: [{ text: systemInstruction }] }
+            };
+
+            for (let i = 0; i < 5; i++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) throw new Error('API Request Failed');
+                    const result = await response.json();
+                    return result.candidates?.[0]?.content?.parts?.[0]?.text || "Communication glitch...";
+                } catch (e) {
+                    await new Promise(r => setTimeout(r, Math.pow(2, i) * 1000));
+                }
+            }
+            return "The AI scout is momentarily offline. Keep playing to restore sync.";
+        }
+
+        async function getAIScoutingReport() {
+            scoutReport.classList.remove('hidden');
+            scoutText.innerText = "Analyzing nexus performance data...";
+            
+            const prompt = `The user has ${totalXp} XP in the Nexus Game Hub. They have access to Stickman Archer, Stickman Bridge, and Neon Dash. Provide a 2-sentence motivational scouting report as if you are an advanced AI game coach. Be futuristic and encouraging.`;
+            const system = "You are the Nexus Intelligence, a sophisticated and slightly witty game coach AI.";
+            
+            const report = await callGemini(prompt, system);
+            scoutText.innerText = report;
+        }
+
+        async function updateAICommentary(reason) {
+            const prompts = {
+                'start': `The player just started ${currentGameType}. Give a short 1-sentence welcome/taunt.`,
+                'milestone': `The player just reached score ${score} in ${currentGameType}. Comment on their skill or lack thereof. 1 short sentence.`,
+                'gameover': `The player just failed ${currentGameType} with a score of ${score}. Give a futuristic/lore-based reason for the failure in 2 short sentences.`
+            };
+
+            const response = await callGemini(prompts[reason], "You are the Nexus AI. Keep it short, futuristic, and slightly edgy.");
+            
+            if (reason === 'gameover') {
+                aiPostAnalysis.innerText = response;
+            } else {
+                aiCommentaryBox.innerText = `"${response}"`;
+            }
+        }
+
+        // --- HUB NAVIGATION ---
+
+        function switchTab(tab) {
+            document.querySelectorAll('nav button').forEach(b => b.classList.remove('active-tab'));
+            const btn = document.getElementById('tab-' + tab);
+            if(btn) btn.classList.add('active-tab');
+
+            if (tab === 'home') {
+                views.home.classList.remove('hidden');
+                views.game.classList.add('hidden');
+                stopGame();
+                scoutReport.classList.add('hidden');
+            } else {
+                views.home.classList.add('hidden');
+                views.game.classList.remove('hidden');
+                initGame(tab);
+            }
+        }
+
+        function initGame(type) {
+            stopGame();
+            overlay.classList.add('hidden');
+            score = 0;
+            lastCommentScore = 0;
+            scoreDisplay.innerText = "Score: 0";
+            currentGameType = type;
+            resizeCanvas();
+
+            const title = { archer: 'Stickman Archer', bridge: 'Stickman Bridge', dash: 'Neon Dash' }[type];
+            document.getElementById('game-title').innerText = title;
+
+            if (type === 'archer') currentGame = new ArcherGame();
+            if (type === 'bridge') currentGame = new BridgeGame();
+            if (type === 'dash') currentGame = new DashGame();
+
+            currentGame.init();
+            updateAICommentary('start');
+            document.getElementById('btn-restart').onclick = () => initGame(type);
+            gameLoop();
+        }
+
+        function stopGame() {
+            if (gameLoopId) cancelAnimationFrame(gameLoopId);
+            currentGame = null;
+        }
+
+        function gameLoop() {
+            if (!currentGame) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            currentGame.update();
+            currentGame.draw();
+
+            // Periodic AI commentary
+            if (score > 0 && score % 100 === 0 && score !== lastCommentScore) {
+                lastCommentScore = score;
+                updateAICommentary('milestone');
+            }
+
+            gameLoopId = requestAnimationFrame(gameLoop);
+        }
+
+        function resizeCanvas() {
+            canvas.width = 800;
+            canvas.height = 500;
+            const container = canvas.parentElement;
+            if (container.clientWidth < 800) {
+                canvas.width = container.clientWidth;
+                canvas.height = canvas.width * 0.625;
+            }
+        }
+
+        function gameOver(finalScore) {
+            totalXp += finalScore;
+            globalScoreEl.innerText = `XP: ${totalXp}`;
+            document.getElementById('overlay-score').innerText = `Score: ${finalScore}`;
+            overlay.classList.remove('hidden');
+            aiPostAnalysis.innerText = "Synchronizing failure vectors...";
+            updateAICommentary('gameover');
+        }
+
+        // --- GAME 1: STICKMAN ARCHER ---
+        class ArcherGame {
+            constructor() {
+                this.player = { x: 50, y: canvas.height / 2, r: 15 };
+                this.target = { x: canvas.width - 100, y: 100, r: 30, speed: 2 };
+                this.arrow = null;
+                this.isAiming = false;
+                this.mousePos = { x: 0, y: 0 };
+            }
+            init() {
+                const handleDown = (e) => { this.startAim(e.touches ? e.touches[0] : e); };
+                const handleMove = (e) => { this.moveAim(e.touches ? e.touches[0] : e); };
+                const handleUp = () => { this.release(); };
+                canvas.onmousedown = canvas.ontouchstart = handleDown;
+                canvas.onmousemove = canvas.ontouchmove = handleMove;
+                canvas.onmouseup = canvas.ontouchend = handleUp;
+            }
+            startAim(e) { this.isAiming = true; this.moveAim(e); }
+            moveAim(e) {
+                const rect = canvas.getBoundingClientRect();
+                this.mousePos.x = (e.clientX - rect.left) * (canvas.width / rect.width);
+                this.mousePos.y = (e.clientY - rect.top) * (canvas.height / rect.height);
+            }
+            release() {
+                if (!this.isAiming) return;
+                this.isAiming = false;
+                const dx = this.mousePos.x - this.player.x;
+                const dy = this.mousePos.y - this.player.y;
+                const angle = Math.atan2(dy, dx);
+                this.arrow = { x: this.player.x, y: this.player.y, vx: Math.cos(angle) * 15, vy: Math.sin(angle) * 15 };
+            }
+            update() {
+                this.target.y += this.target.speed;
+                if (this.target.y > canvas.height - 50 || this.target.y < 50) this.target.speed *= -1;
+                if (this.arrow) {
+                    this.arrow.x += this.arrow.vx;
+                    this.arrow.y += this.arrow.vy;
+                    this.arrow.vy += 0.2;
+                    const dist = Math.hypot(this.arrow.x - this.target.x, this.arrow.y - this.target.y);
+                    if (dist < this.target.r) {
+                        score += 100;
+                        scoreDisplay.innerText = "Score: " + score;
+                        this.arrow = null;
+                        this.target.speed *= 1.1;
+                    } else if (this.arrow.x > canvas.width || this.arrow.y > canvas.height) {
+                        gameOver(score);
+                        this.arrow = null;
+                    }
+                }
+            }
+            draw() {
+                ctx.fillStyle = "#ef4444";
+                ctx.beginPath(); ctx.arc(this.target.x, this.target.y, this.target.r, 0, Math.PI*2); ctx.fill();
+                ctx.fillStyle = "#fff";
+                ctx.beginPath(); ctx.arc(this.target.x, this.target.y, this.target.r*0.6, 0, Math.PI*2); ctx.fill();
+                ctx.strokeStyle = "#fff"; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.arc(this.player.x, this.player.y, 8, 0, Math.PI*2); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(this.player.x, this.player.y + 8); ctx.lineTo(this.player.x, this.player.y + 25); ctx.stroke();
+                if (this.isAiming) {
+                    ctx.setLineDash([5, 5]);
+                    ctx.beginPath(); ctx.moveTo(this.player.x, this.player.y); ctx.lineTo(this.mousePos.x, this.mousePos.y); ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+                if (this.arrow) {
+                    ctx.fillStyle = "#fbbf24";
+                    ctx.beginPath(); ctx.arc(this.arrow.x, this.arrow.y, 4, 0, Math.PI*2); ctx.fill();
+                }
+            }
+        }
+
+        // --- GAME 2: STICKMAN BRIDGE ---
+        class BridgeGame {
+            constructor() {
+                this.platforms = [];
+                this.playerX = 30;
+                this.bridgeLen = 0;
+                this.isBuilding = false;
+                this.state = 'IDLE';
+                this.currentPlatformIdx = 0;
+                this.bridgeAngle = 0;
+            }
+            init() {
+                this.platforms = [{x: 0, w: 60}, {x: 150 + Math.random()*100, w: 50 + Math.random()*30}];
+                const handleDown = () => { if(this.state === 'IDLE') this.isBuilding = true; };
+                const handleUp = () => { if(this.isBuilding) { this.isBuilding = false; this.state = 'DROPPING'; }};
+                canvas.onmousedown = canvas.ontouchstart = handleDown;
+                canvas.onmouseup = canvas.ontouchend = handleUp;
+            }
+            update() {
+                if (this.isBuilding) this.bridgeLen += 4;
+                if (this.state === 'DROPPING') {
+                    this.bridgeAngle += 0.15;
+                    if (this.bridgeAngle >= Math.PI/2) { this.bridgeAngle = Math.PI/2; this.checkBridge(); }
+                }
+                if (this.state === 'WALKING') {
+                    this.playerX += 5;
+                    const endOfBridge = this.platforms[this.currentPlatformIdx].x + this.platforms[this.currentPlatformIdx].w + this.bridgeLen;
+                    if (this.playerX >= endOfBridge) { score += 10; scoreDisplay.innerText = "Score: " + score; this.nextLevel(); }
+                }
+                if (this.state === 'FALLING') {
+                    this.playerX += 2;
+                    gameOver(score);
+                }
+            }
+            checkBridge() {
+                const next = this.platforms[this.currentPlatformIdx + 1];
+                const start = this.platforms[this.currentPlatformIdx].x + this.platforms[this.currentPlatformIdx].w;
+                const end = start + this.bridgeLen;
+                this.state = (end >= next.x && end <= next.x + next.w) ? 'WALKING' : 'FALLING';
+            }
+            nextLevel() {
+                this.currentPlatformIdx++;
+                this.platforms.push({
+                    x: this.platforms[this.currentPlatformIdx].x + this.platforms[this.currentPlatformIdx].w + 50 + Math.random() * 150,
+                    w: 40 + Math.random() * 40
+                });
+                const offset = this.platforms[this.currentPlatformIdx].x - 20;
+                this.platforms.forEach(p => p.x -= offset);
+                this.playerX -= offset;
+                this.bridgeLen = 0; this.bridgeAngle = 0; this.state = 'IDLE';
+            }
+            draw() {
+                ctx.fillStyle = "#1e293b";
+                this.platforms.forEach(p => ctx.fillRect(p.x, canvas.height - 100, p.w, 100));
+                const startX = this.platforms[this.currentPlatformIdx].x + this.platforms[this.currentPlatformIdx].w;
+                const startY = canvas.height - 100;
+                ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 4;
+                ctx.save();
+                ctx.translate(startX, startY);
+                if (this.state === 'IDLE' || this.state === 'BUILDING') {
+                    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -this.bridgeLen); ctx.stroke();
+                } else {
+                    ctx.rotate(this.bridgeAngle);
+                    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(this.bridgeLen, 0); ctx.stroke();
+                }
+                ctx.restore();
+                ctx.strokeStyle = "#fff"; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.arc(this.playerX, canvas.height - 120, 6, 0, Math.PI*2); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(this.playerX, canvas.height - 114); ctx.lineTo(this.playerX, canvas.height - 100); ctx.stroke();
+            }
+        }
+
+        // --- GAME 3: NEON DASH ---
+        class DashGame {
+            constructor() {
+                this.player = { x: canvas.width/2, y: canvas.height - 50, w: 30 };
+                this.enemies = [];
+            }
+            init() {
+                const moveHandler = (e) => {
+                    const rect = canvas.getBoundingClientRect();
+                    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                    this.player.x = ((clientX - rect.left) * (canvas.width / rect.width)) - this.player.w/2;
+                };
+                canvas.onmousemove = canvas.ontouchmove = moveHandler;
+            }
+            update() {
+                if (Math.random() < 0.05 + (score / 5000)) {
+                    this.enemies.push({ x: Math.random() * canvas.width, y: -50, w: 20 + Math.random()*30, speed: 4 + Math.random()*5 });
+                }
+                for (let i = this.enemies.length-1; i >= 0; i--) {
+                    const e = this.enemies[i]; e.y += e.speed;
+                    if (e.y > canvas.height) { this.enemies.splice(i, 1); score += 5; scoreDisplay.innerText = "Score: " + score; }
+                    if (this.player.x < e.x + e.w && this.player.x + this.player.w > e.x && this.player.y < e.y + e.w && this.player.y + this.player.w > e.y) {
+                        gameOver(score);
+                    }
+                }
+            }
+            draw() {
+                ctx.shadowBlur = 15; ctx.shadowColor = "#38bdf8"; ctx.fillStyle = "#38bdf8";
+                ctx.fillRect(this.player.x, this.player.y, this.player.w, this.player.w);
+                ctx.shadowColor = "#f43f5e"; ctx.fillStyle = "#f43f5e";
+                this.enemies.forEach(e => ctx.fillRect(e.x, e.y, e.w, e.w));
+                ctx.shadowBlur = 0;
+            }
+        }
+
+        switchTab('home');
+        window.onresize = resizeCanvas;
+    </script>
+</body>
+</html>
